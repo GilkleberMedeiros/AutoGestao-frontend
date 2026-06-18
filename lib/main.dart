@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import "package:flutter/services.dart";
 
+import "package:flutter_screenutil/flutter_screenutil.dart";
+
 import "color_scheme.dart";
 
 void main() async {
@@ -21,7 +23,7 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    final app = MaterialApp(
       title: 'Flutter Demo',
       theme: ThemeData(
         // This is the theme of your application.
@@ -42,6 +44,15 @@ class MyApp extends StatelessWidget {
         colorScheme: colorScheme,
       ),
       home: const MyHomePage(title: 'Flutter Demo Home Page'),
+    );
+
+    return ScreenUtilInit(
+      designSize: Size(402, 874),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (context, child) {
+        return app;
+      },
     );
   }
 }
