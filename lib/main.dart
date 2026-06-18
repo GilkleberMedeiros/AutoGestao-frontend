@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
+import "package:flutter/services.dart";
 
 import "color_scheme.dart";
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Locks app orientation to portrait
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
   runApp(const MyApp());
 }
 
