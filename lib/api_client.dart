@@ -92,9 +92,11 @@ class AuthInterceptor extends QueuedInterceptor {
   }
 }
 
-// Removed duplicate baseUrl definition
+late final Dio? _clientInstance;
 
 Dio ApiClient({Map<String, dynamic>? headers}) {
+  if (_clientInstance != null) return _clientInstance!;
+
   final dio = Dio(BaseOptions(baseUrl: baseUrl, headers: headers));
   // Add Cookies manager interceptor
   dio.interceptors.add(CookieManager(cookieJar));
@@ -104,6 +106,7 @@ Dio ApiClient({Map<String, dynamic>? headers}) {
   dio.interceptors.add(
     LogInterceptor(requestHeader: true, requestBody: true, responseBody: true),
   );
+  _clientInstance = dio;
 
   return dio;
 }
