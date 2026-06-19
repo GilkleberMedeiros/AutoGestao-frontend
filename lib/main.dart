@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import "package:flutter/services.dart";
 
 import "package:flutter_screenutil/flutter_screenutil.dart";
+import "package:google_fonts/google_fonts.dart";
 
 import "color_scheme.dart";
 import "widgets/button.dart";
@@ -44,6 +45,7 @@ class MyApp extends StatelessWidget {
         // This works for code too, not just values: Most code changes can be
         // tested with just a hot reload.
         colorScheme: colorScheme,
+        textTheme: GoogleFonts.interTextTheme(),
       ),
       initialRoute: "/",
       routes: {"/": (context) => const MyHomePage(title: "App AutoGestão")},

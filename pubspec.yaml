@@ -38,6 +38,7 @@ dependencies:
   form_validator: ^2.1.1
   dio: ^5.9.2
   flutter_screenutil: ^5.9.3
+  google_fonts: ^8.1.0
 
 dev_dependencies:
   flutter_test:
