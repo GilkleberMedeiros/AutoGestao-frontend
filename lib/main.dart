@@ -5,6 +5,7 @@ import "package:flutter_screenutil/flutter_screenutil.dart";
 
 import "color_scheme.dart";
 import "widgets/button.dart";
+import "widgets/inputs.dart";
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -134,6 +135,11 @@ class _MyHomePageState extends State<MyHomePage> {
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             AppButton(content: Text("Confirmar"), onPressed: _incrementCounter),
+            AppTextField(
+              controller: TextEditingController(),
+              label: "Login",
+              placeholder: "Credencial",
+            ),
           ],
         ),
       ),
