@@ -3,6 +3,7 @@ import "package:flutter/services.dart";
 
 import "package:flutter_screenutil/flutter_screenutil.dart";
 import "package:google_fonts/google_fonts.dart";
+import "package:flutter_dotenv/flutter_dotenv.dart";
 
 import "color_scheme.dart";
 import "widgets/button.dart";
@@ -10,6 +11,8 @@ import "widgets/inputs.dart";
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await dotenv.load(fileName: ".env");
 
   // Locks app orientation to portrait
   await SystemChrome.setPreferredOrientations([
