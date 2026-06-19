@@ -1,8 +1,11 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import "package:dio/dio.dart";
+import "package:dio_cookie_manager/dio_cookie_manager.dart";
+import "package:cookie_jar/cookie_jar.dart";
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 final String baseUrl = dotenv.env['API_URL']!;
+final CookieJar cookieJar = CookieJar();
 
 // Secure storage instance for tokens
 final FlutterSecureStorage _secureStorage = FlutterSecureStorage();
@@ -12,9 +15,9 @@ Future<String?> _readAccessToken() async =>
     await _secureStorage.read(key: 'access_token');
 Future<String?> _readRefreshToken() async =>
     await _secureStorage.read(key: 'refresh_token');
-Future<void> _writeAccessToken(String token) async =>
+Future<void> writeAccessToken(String token) async =>
     await _secureStorage.write(key: 'access_token', value: token);
-Future<void> _writeRefreshToken(String token) async =>
+Future<void> writeRefreshToken(String token) async =>
     await _secureStorage.write(key: 'refresh_token', value: token);
 
 // Auth interceptor handling token injection and refresh
@@ -82,9 +85,9 @@ class AuthInterceptor extends QueuedInterceptor {
       options: Options(headers: {'Cookie': 'refresh_token=$refreshToken'}),
     );
     // Access token typically in response body
-    final newAccess = response.data['access_token'] as String?;
+    final newAccess = response.data['access'] as String?;
     if (newAccess != null) {
-      await _writeAccessToken(newAccess);
+      await writeAccessToken(newAccess);
     }
   }
 }
@@ -93,7 +96,9 @@ class AuthInterceptor extends QueuedInterceptor {
 
 Dio ApiClient({Map<String, dynamic>? headers}) {
   final dio = Dio(BaseOptions(baseUrl: baseUrl, headers: headers));
-  // Add authentication interceptor first
+  // Add Cookies manager interceptor
+  dio.interceptors.add(CookieManager(cookieJar));
+  // Add authentication interceptor
   dio.interceptors.add(AuthInterceptor(dio));
   // Logging interceptor
   dio.interceptors.add(
