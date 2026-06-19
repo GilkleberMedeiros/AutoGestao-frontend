@@ -43,7 +43,8 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: colorScheme,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      initialRoute: "/",
+      routes: {"/": (context) => const MyHomePage(title: "App AutoGestão")},
     );
 
     return ScreenUtilInit(
