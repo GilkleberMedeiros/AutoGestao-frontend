@@ -20,6 +20,12 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details); // Força a exibição no console
+    print("--- ERRO DO FLUTTER ---");
+    print(details.stack.toString()); // Mostra exatamente a linha do erro
+  };
+
   runApp(const MyApp());
 }
 
