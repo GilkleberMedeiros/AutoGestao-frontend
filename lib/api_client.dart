@@ -3,22 +3,42 @@ import "package:dio/dio.dart";
 import "package:dio_cookie_manager/dio_cookie_manager.dart";
 import "package:cookie_jar/cookie_jar.dart";
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
-final String baseUrl = dotenv.env['API_URL']!;
-final CookieJar cookieJar = CookieJar();
+final String baseUrl = dotenv.env['BASE_URL']!;
 
-// Secure storage instance for tokens
-final FlutterSecureStorage _secureStorage = FlutterSecureStorage();
+// CookieJar for storing cookies on mobile (not web)
+final CookieJar? cookieJar = kIsWeb ? null : CookieJar();
+
+final FlutterSecureStorage _storage = FlutterSecureStorage();
+
+// Helper functions to read/write on storage
+Future<String?> _readFromStorage(String key) async {
+  return await _storage.read(key: key);
+}
+
+Future<void> _writeToStorage(String key, String value) async {
+  await _storage.write(key: key, value: value);
+}
 
 // Helper functions to read/write tokens
-Future<String?> _readAccessToken() async =>
-    await _secureStorage.read(key: 'access_token');
-Future<String?> _readRefreshToken() async =>
-    await _secureStorage.read(key: 'refresh_token');
-Future<void> writeAccessToken(String token) async =>
-    await _secureStorage.write(key: 'access_token', value: token);
-Future<void> writeRefreshToken(String token) async =>
-    await _secureStorage.write(key: 'refresh_token', value: token);
+Future<String?> _readAccessToken() async {
+  final token = await _readFromStorage("access_token");
+  return token;
+}
+
+Future<String?> _readRefreshToken() async {
+  final token = await _readFromStorage("refresh_token");
+  return token;
+}
+
+Future<void> writeAccessToken(String token) async {
+  await _writeToStorage("access_token", token);
+}
+
+Future<void> writeRefreshToken(String token) async {
+  await _writeToStorage("refresh_token", token);
+}
 
 // Auth interceptor handling token injection and refresh
 class AuthInterceptor extends QueuedInterceptor {
@@ -79,10 +99,15 @@ class AuthInterceptor extends QueuedInterceptor {
     }
     // Separate Dio instance to avoid interceptor loop
     final refreshDio = Dio(BaseOptions(baseUrl: baseUrl));
+    if (kIsWeb) {
+      refreshDio.options.extra['withCredentials'] = true;
+    }
     // Send refresh token via Cookie header
     final response = await refreshDio.get(
       '/users/auth/refresh',
-      options: Options(headers: {'Cookie': 'refresh_token=$refreshToken'}),
+      options: kIsWeb
+          ? null
+          : Options(headers: {'Cookie': 'refresh_token=$refreshToken'}),
     );
     // Access token typically in response body
     final newAccess = response.data['access'] as String?;
@@ -92,21 +117,21 @@ class AuthInterceptor extends QueuedInterceptor {
   }
 }
 
-late final Dio? _clientInstance;
-
 Dio ApiClient({Map<String, dynamic>? headers}) {
-  if (_clientInstance != null) return _clientInstance!;
-
   final dio = Dio(BaseOptions(baseUrl: baseUrl, headers: headers));
-  // Add Cookies manager interceptor
-  dio.interceptors.add(CookieManager(cookieJar));
+  if (kIsWeb) {
+    dio.options.extra['withCredentials'] = true;
+  }
+  // Add Cookies manager interceptor if not on Web
+  if (!kIsWeb && cookieJar != null) {
+    dio.interceptors.add(CookieManager(cookieJar!));
+  }
   // Add authentication interceptor
   dio.interceptors.add(AuthInterceptor(dio));
   // Logging interceptor
   dio.interceptors.add(
     LogInterceptor(requestHeader: true, requestBody: true, responseBody: true),
   );
-  _clientInstance = dio;
 
   return dio;
 }

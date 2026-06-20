@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import "package:dio/dio.dart";
 import 'package:cookie_jar/cookie_jar.dart';
 
@@ -7,7 +8,7 @@ class AuthService {
   late final Dio _apiClient;
   late final Future<void> Function(String) _writeAccessToken;
   late final Future<void> Function(String) _writeRefreshToken;
-  late final CookieJar _cookieJar;
+  late final CookieJar? _cookieJar;
 
   AuthService({
     Dio? apiClient,
@@ -15,9 +16,9 @@ class AuthService {
     Future<void> Function(String)? refreshTokenWriter,
     CookieJar? cookieJar,
   }) {
-    _apiClient = (apiClient != null)
-        ? apiClient
-        : api_client.ApiClient(headers: {"Content-Type": "application/json"});
+    _apiClient =
+        apiClient ??
+        api_client.ApiClient(headers: {"Content-Type": "application/json"});
     _writeAccessToken = accessTokenWriter ?? api_client.writeAccessToken;
     _writeRefreshToken = refreshTokenWriter ?? api_client.writeRefreshToken;
     _cookieJar = cookieJar ?? api_client.cookieJar;
@@ -43,20 +44,24 @@ class AuthService {
         .normalizePath();
 
     final String accessToken = response.data['access'] as String? ?? '';
-    final List<Cookie> cookies = await _cookieJar.loadForRequest(fullUri);
-    final String refreshToken = cookies
-        .firstWhere(
-          (cookie) => cookie.name == 'refresh_token',
-          orElse: () => Cookie('refresh_token', ''),
-        )
-        .value;
-
-    if (accessToken.isEmpty || refreshToken.isEmpty) {
+    if (accessToken.isEmpty) {
       throw Exception('No tokens found in login response');
     }
-
     await _writeAccessToken(accessToken);
-    await _writeRefreshToken(refreshToken);
+
+    if (!kIsWeb && _cookieJar != null) {
+      final List<Cookie> cookies = await _cookieJar.loadForRequest(fullUri);
+      final String refreshToken = cookies
+          .firstWhere(
+            (cookie) => cookie.name == 'refresh_token',
+            orElse: () => Cookie('refresh_token', ''),
+          )
+          .value;
+
+      if (refreshToken.isNotEmpty) {
+        await _writeRefreshToken(refreshToken);
+      }
+    }
   }
 
   Future<void> register({
@@ -81,7 +86,9 @@ class AuthService {
   }
 
   Future<void> logout() async {
-    await _cookieJar.deleteAll();
+    if (!kIsWeb && _cookieJar != null) {
+      await _cookieJar.deleteAll();
+    }
     await _writeAccessToken("");
     await _writeRefreshToken("");
   }
