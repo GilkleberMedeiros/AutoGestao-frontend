@@ -200,11 +200,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   content: Center(
                     widthFactor: 1.0,
                     child: _isLoading
-                        ? Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 24.w,
-                              vertical: 24.h,
-                            ),
+                        ? SizedBox(
+                            width: 16.w,
+                            height: 16.h,
                             child: CircularProgressIndicator(
                               color: colorScheme.onPrimary,
                               strokeWidth: 2,
