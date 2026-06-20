@@ -155,7 +155,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 AppTextFormField(
                   controller: _phoneController,
-                  label: 'Telefone',
+                  label: 'Telefone (Opcional)',
                   placeholder: '(11) 99999-9999',
                   validator: ValidationBuilder(optional: true)
                       .add(
