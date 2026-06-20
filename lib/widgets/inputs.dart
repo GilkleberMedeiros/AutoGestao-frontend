@@ -90,6 +90,21 @@ class AppTextField extends StatelessWidget {
                   width: 2.0,
                 ),
               ),
+
+              // Error border style
+              errorBorder: UnderlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(5.r)),
+                borderSide: BorderSide(color: colorScheme.error, width: 2.0),
+              ),
+
+              // Focused error border style
+              focusedErrorBorder: UnderlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(5.r)),
+                borderSide: BorderSide(
+                  color: colorScheme.onSecondary,
+                  width: 2.0,
+                ),
+              ),
             ),
           ),
         ],
@@ -172,6 +187,21 @@ class AppTextFormField extends StatelessWidget {
 
               // Focused border style
               focusedBorder: UnderlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(5.r)),
+                borderSide: BorderSide(
+                  color: colorScheme.onSecondary,
+                  width: 2.0,
+                ),
+              ),
+
+              // Error border style
+              errorBorder: UnderlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(5.r)),
+                borderSide: BorderSide(color: colorScheme.error, width: 2.0),
+              ),
+
+              // Focused error border style
+              focusedErrorBorder: UnderlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(5.r)),
                 borderSide: BorderSide(
                   color: colorScheme.onSecondary,
