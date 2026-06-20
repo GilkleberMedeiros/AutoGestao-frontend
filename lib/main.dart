@@ -8,6 +8,7 @@ import "package:flutter_dotenv/flutter_dotenv.dart";
 import "color_scheme.dart";
 import "widgets/button.dart";
 import "widgets/inputs.dart";
+import "screens/auth/register_screen.dart";
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -57,7 +58,10 @@ class MyApp extends StatelessWidget {
         textTheme: GoogleFonts.interTextTheme(),
       ),
       initialRoute: "/",
-      routes: {"/": (context) => const MyHomePage(title: "App AutoGestão")},
+      routes: {
+        "/": (context) => const MyHomePage(title: "App AutoGestão"),
+        "/register": (context) => RegisterScreen(),
+      },
     );
 
     return ScreenUtilInit(
