@@ -197,7 +197,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 AppButton(
                   onPressed: _isLoading ? null : _register,
-                  content: Center(
+                  child: Center(
                     widthFactor: 1.0,
                     child: _isLoading
                         ? SizedBox(

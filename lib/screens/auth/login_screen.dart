@@ -139,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 AppButton(
                   onPressed: _isLoading ? null : _login,
-                  content: Center(
+                  child: Center(
                     widthFactor: 1.0,
                     child: _isLoading
                         ? SizedBox(

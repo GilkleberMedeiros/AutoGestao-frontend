@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import "../color_scheme.dart";
 
 class AppButton extends StatefulWidget {
-  final Widget content;
+  final Widget child;
   final void Function()? onPressed;
   final String style;
   final EdgeInsets? padding;
@@ -13,7 +13,7 @@ class AppButton extends StatefulWidget {
     super.key,
     this.style = "primary",
     this.padding,
-    this.content = const Text("Confirmar"),
+    this.child = const Text("Confirmar"),
     this.onPressed,
   });
 
@@ -36,7 +36,7 @@ class _AppButtonState extends State<AppButton> {
       onTapCancel: () => setState(() => _isPressed = false),
       child: DecoratedBox(
         decoration: _getStyle(widget.style),
-        child: Padding(padding: padding, child: widget.content),
+        child: Padding(padding: padding, child: widget.child),
       ),
     );
   }

@@ -151,7 +151,7 @@ class _MyHomePageState extends State<MyHomePage> {
               '$_counter',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
-            AppButton(content: Text("Confirmar"), onPressed: _incrementCounter),
+            AppButton(onPressed: _incrementCounter),
             AppTextField(
               controller: TextEditingController(),
               label: "Login",
