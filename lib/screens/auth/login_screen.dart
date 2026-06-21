@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:form_validator/form_validator.dart';
 
 import '../../color_scheme.dart';
+import "../../errors.dart";
 import '../../widgets/inputs.dart';
 import '../../widgets/button.dart';
 import '../../services/auth.dart';
@@ -53,10 +54,14 @@ class _LoginScreenState extends State<LoginScreen> {
         const SnackBar(content: Text('Login realizado com sucesso!')),
       );
       Navigator.of(context).pushReplacementNamed('/');
+    } on AppError catch (e) {
+      if (!mounted) return;
+      setState(() => _errorMessage = e.message);
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
+        _errorMessage =
+            'Ocorreu um erro inesperado durante o login. Tente novamente.';
       });
     } finally {
       if (mounted) setState(() => _isLoading = false);

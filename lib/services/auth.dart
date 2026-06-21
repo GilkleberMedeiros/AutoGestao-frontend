@@ -3,6 +3,7 @@ import "package:dio/dio.dart";
 import 'package:cookie_jar/cookie_jar.dart';
 
 import "../api_client.dart" as api_client;
+import "../errors.dart";
 
 class AuthService {
   late final Dio _apiClient;
@@ -31,8 +32,16 @@ class AuthService {
       data: {'email': email, 'password': password},
     );
 
+    if (response.statusCode == 400) {
+      throw InvalidCredentialsError(
+        "Email ou senha informados estão incorretos.",
+      );
+    }
+
     if (response.statusCode != 200) {
-      throw Exception('Login failed: status ${response.statusCode}');
+      throw AppError(
+        'O login falhou devido à um erro inesperado, tente de novo.',
+      );
     }
 
     final reqBase = response.requestOptions.baseUrl.isNotEmpty
@@ -45,7 +54,9 @@ class AuthService {
 
     final String accessToken = response.data['access'] as String? ?? '';
     if (accessToken.isEmpty) {
-      throw Exception('No tokens found in login response');
+      throw AuthTokensNotFoundError(
+        'Login falhou: O servidor não retornou as credenciais de acesso.',
+      );
     }
     await _writeAccessToken(accessToken);
 
@@ -80,8 +91,16 @@ class AuthService {
       },
     );
 
+    if (response.statusCode == 400) {
+      throw UserAlreadyCreatedError(
+        "Já existe um usuário registrado com este email ou telefone.",
+      );
+    }
+
     if (response.statusCode != 201) {
-      throw Exception(response.data['message']);
+      throw AppError(
+        'O registro falhou devido à um erro inesperado, tente de novo.',
+      );
     }
   }
 

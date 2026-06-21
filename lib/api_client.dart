@@ -118,7 +118,14 @@ class AuthInterceptor extends QueuedInterceptor {
 }
 
 Dio ApiClient({Map<String, dynamic>? headers}) {
-  final dio = Dio(BaseOptions(baseUrl: baseUrl, headers: headers));
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: baseUrl,
+      headers: headers,
+      validateStatus: (status) =>
+          true, // Handle status codes manually in services
+    ),
+  );
   if (kIsWeb) {
     dio.options.extra['withCredentials'] = true;
   }

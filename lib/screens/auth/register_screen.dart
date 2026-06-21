@@ -6,6 +6,7 @@ import "package:all_validations_br/all_validations_br.dart";
 import '../../color_scheme.dart';
 import '../../widgets/inputs.dart';
 import "../../widgets/button.dart";
+import "../../errors.dart";
 import '../../services/auth.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -68,10 +69,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
         const SnackBar(content: Text('Conta criada com sucesso!')),
       );
       Navigator.of(context).pop();
-    } catch (e) {
+    } on AppError catch (e) {
+      if (!mounted) return;
+      setState(() => _errorMessage = e.message);
+    } on Exception catch (_) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
+        _errorMessage =
+            "Registro falhou por erro desconhecido. Tente novamente.";
       });
     } finally {
       if (mounted) {

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:autogestao_frontend/services/auth.dart';
+import 'package:autogestao_frontend/errors.dart';
 
 // Mock class for Dio
 class MockDio extends Mock implements Dio {}
@@ -84,7 +85,7 @@ void main() {
       ).called(1);
     });
 
-    test('throws when status is not 200', () async {
+    test('throws InvalidCredentialsError when status is 400', () async {
       const loginPath = '/users/auth/login';
       final resp = Response<dynamic>(
         requestOptions: RequestOptions(path: loginPath),
@@ -97,9 +98,53 @@ void main() {
 
       await expectLater(
         () => authService.login(email: 'a@b.com', password: 'pwd'),
-        throwsException,
+        throwsA(isA<InvalidCredentialsError>()),
       );
     });
+
+    test('throws AppError when status is non-200 non-400', () async {
+      const loginPath = '/users/auth/login';
+      final resp = Response<dynamic>(
+        requestOptions: RequestOptions(path: loginPath),
+        statusCode: 500,
+        data: {},
+      );
+      when(
+        () => mockDio.post(loginPath, data: any(named: 'data')),
+      ).thenAnswer((_) async => resp);
+
+      await expectLater(
+        () => authService.login(email: 'x@y.com', password: 'pwd'),
+        throwsA(isA<AppError>()),
+      );
+    });
+
+    test(
+      'throws AuthTokensNotFoundError when access token is missing',
+      () async {
+        const email = 'user2@example.com';
+        const password = 'secret';
+        const loginPath = '/users/auth/login';
+
+        final response = Response<dynamic>(
+          requestOptions: RequestOptions(
+            path: loginPath,
+            baseUrl: 'http://localhost',
+          ),
+          statusCode: 200,
+          data: {'access': ''},
+        );
+
+        when(
+          () => mockDio.post(loginPath, data: any(named: 'data')),
+        ).thenAnswer((_) async => response);
+
+        await expectLater(
+          () => authService.login(email: email, password: password),
+          throwsA(isA<AuthTokensNotFoundError>()),
+        );
+      },
+    );
   });
 
   group('AuthService.register', () {
@@ -153,7 +198,7 @@ void main() {
       ).called(1);
     });
 
-    test('throws when status is not 201', () async {
+    test('throws UserAlreadyCreatedError when status is 400', () async {
       const registerPath = '/users/auth/register';
       final resp = Response<dynamic>(
         requestOptions: RequestOptions(path: registerPath),
@@ -170,7 +215,28 @@ void main() {
           email: 'jane@example.com',
           password: 'pwd',
         ),
-        throwsException,
+        throwsA(isA<UserAlreadyCreatedError>()),
+      );
+    });
+
+    test('throws AppError when status is non-201 non-400', () async {
+      const registerPath = '/users/auth/register';
+      final resp = Response<dynamic>(
+        requestOptions: RequestOptions(path: registerPath),
+        statusCode: 500,
+        data: {'message': 'Server error'},
+      );
+      when(
+        () => mockDio.post(registerPath, data: any(named: 'data')),
+      ).thenAnswer((_) async => resp);
+
+      await expectLater(
+        () => authService.register(
+          name: 'Jane',
+          email: 'jane@example.com',
+          password: 'pwd',
+        ),
+        throwsA(isA<AppError>()),
       );
     });
   });
