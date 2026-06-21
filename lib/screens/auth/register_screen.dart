@@ -5,7 +5,7 @@ import "package:all_validations_br/all_validations_br.dart";
 
 import '../../color_scheme.dart';
 import '../../widgets/inputs.dart';
-import "../../widgets/button.dart";
+import "../../widgets/buttons/app_button.dart";
 import "../../errors.dart";
 import '../../services/auth.dart';
 

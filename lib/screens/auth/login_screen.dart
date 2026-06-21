@@ -5,7 +5,7 @@ import 'package:form_validator/form_validator.dart';
 import '../../color_scheme.dart';
 import "../../errors.dart";
 import '../../widgets/inputs.dart';
-import '../../widgets/button.dart';
+import '../../widgets/buttons/app_button.dart';
 import '../../services/auth.dart';
 
 class LoginScreen extends StatefulWidget {
