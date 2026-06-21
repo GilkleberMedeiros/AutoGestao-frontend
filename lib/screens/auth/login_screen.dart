@@ -6,6 +6,7 @@ import '../../color_scheme.dart';
 import "../../errors.dart";
 import '../../widgets/inputs.dart';
 import '../../widgets/buttons/app_button.dart';
+import "../../widgets/buttons/redirect_link_button.dart";
 import '../../services/auth.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -139,6 +140,26 @@ class _LoginScreenState extends State<LoginScreen> {
                   validator: ValidationBuilder()
                       .minLength(8, 'Senha deve ter no mínimo 8 caracteres')
                       .build(),
+                ),
+                SizedBox(height: 8.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 4.w,
+                  children: [
+                    Text(
+                      "Ainda não possui uma conta?",
+                      style: TextStyle(
+                        color: colorScheme.onSurface,
+                        fontSize: 14.sp,
+                      ),
+                    ),
+                    RedirectLinkButton(
+                      text: "Cadastre-se",
+                      onPressed: () {
+                        Navigator.of(context).pushNamed("/register");
+                      },
+                    ),
+                  ],
                 ),
                 SizedBox(height: 32.h),
 

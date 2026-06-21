@@ -6,6 +6,7 @@ import "package:all_validations_br/all_validations_br.dart";
 import '../../color_scheme.dart';
 import '../../widgets/inputs.dart';
 import "../../widgets/buttons/app_button.dart";
+import "../../widgets/buttons/redirect_link_button.dart";
 import "../../errors.dart";
 import '../../services/auth.dart';
 
@@ -197,6 +198,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     }
                     return null;
                   },
+                ),
+                SizedBox(height: 8.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 4.w,
+                  children: [
+                    Text(
+                      "Já possui uma conta?",
+                      style: TextStyle(
+                        color: colorScheme.onSurface,
+                        fontSize: 14.sp,
+                      ),
+                    ),
+                    RedirectLinkButton(
+                      text: "Entre",
+                      onPressed: () {
+                        Navigator.of(context).pushNamed("/login");
+                      },
+                    ),
+                  ],
                 ),
                 SizedBox(height: 32.h),
 
