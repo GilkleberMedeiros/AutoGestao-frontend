@@ -5,12 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:autogestao_frontend/services/auth.dart';
 import 'package:autogestao_frontend/errors.dart';
+import 'package:autogestao_frontend/raw_credentials.dart';
 
-// Mock class for Dio
+// Mock classes for Dio and RawCredentialsManager
 class MockDio extends Mock implements Dio {}
+
+class MockRawCredentialsManager extends Mock implements RawCredentialsManager {}
 
 void main() {
   setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
     // Register fallback values for mocktail to handle 'any()' matchers on custom types.
     registerFallbackValue(RequestOptions(path: ''));
   });
@@ -18,6 +22,7 @@ void main() {
   group('AuthService.login', () {
     late MockDio mockDio;
     late CookieJar cookieJar;
+    late MockRawCredentialsManager mockCredentialsManager;
     late AuthService authService;
 
     late String? wroteAccessTokenValue;
@@ -26,8 +31,19 @@ void main() {
     setUp(() {
       mockDio = MockDio();
       cookieJar = CookieJar();
+      mockCredentialsManager = MockRawCredentialsManager();
       wroteAccessTokenValue = null;
       wroteRefreshTokenValue = null;
+
+      when(
+        () => mockCredentialsManager.deleteCredentials(),
+      ).thenAnswer((_) async {});
+      when(
+        () => mockCredentialsManager.setCredentials(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+        ),
+      ).thenAnswer((_) async {});
 
       authService = AuthService(
         apiClient: mockDio,
@@ -38,6 +54,7 @@ void main() {
         refreshTokenWriter: (String token) async {
           wroteRefreshTokenValue = token;
         },
+        credentialsManager: mockCredentialsManager,
       );
     });
 
@@ -149,12 +166,25 @@ void main() {
 
   group('AuthService.register', () {
     late MockDio mockDio;
+    late MockRawCredentialsManager mockCredentialsManager;
     late AuthService authService;
 
     setUp(() {
       mockDio = MockDio();
+      mockCredentialsManager = MockRawCredentialsManager();
+      when(
+        () => mockCredentialsManager.deleteCredentials(),
+      ).thenAnswer((_) async {});
+      when(
+        () => mockCredentialsManager.setCredentials(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+        ),
+      ).thenAnswer((_) async {});
+
       authService = AuthService(
         apiClient: mockDio,
+        credentialsManager: mockCredentialsManager,
         // Provide no-op writers so register tests don't touch real storage.
         accessTokenWriter: (_) async {},
         refreshTokenWriter: (_) async {},
@@ -242,39 +272,62 @@ void main() {
   });
 
   group('AuthService.logout', () {
-    test('clears cookies and writes empty tokens', () async {
-      final mockDio = MockDio();
-      final cookieJar = CookieJar();
+    test(
+      'clears cookies, writes empty tokens, and deletes stored credentials',
+      () async {
+        final mockDio = MockDio();
+        final cookieJar = CookieJar();
+        final mockCredentialsManager = MockRawCredentialsManager();
 
-      var accessCleared = false;
-      var refreshCleared = false;
+        when(
+          () => mockCredentialsManager.deleteCredentials(),
+        ).thenAnswer((_) async {});
 
-      final authService = AuthService(
-        apiClient: mockDio,
-        cookieJar: cookieJar,
-        accessTokenWriter: (String token) async {
-          accessCleared = token.isEmpty;
-        },
-        refreshTokenWriter: (String token) async {
-          refreshCleared = token.isEmpty;
-        },
-      );
+        var accessCleared = false;
+        var refreshCleared = false;
 
-      await authService.logout();
+        final authService = AuthService(
+          apiClient: mockDio,
+          cookieJar: cookieJar,
+          credentialsManager: mockCredentialsManager,
+          accessTokenWriter: (String token) async {
+            accessCleared = token.isEmpty;
+          },
+          refreshTokenWriter: (String token) async {
+            refreshCleared = token.isEmpty;
+          },
+        );
 
-      expect(accessCleared, isTrue);
-      expect(refreshCleared, isTrue);
-    });
+        await authService.logout();
+
+        expect(accessCleared, isTrue);
+        expect(refreshCleared, isTrue);
+        verify(() => mockCredentialsManager.deleteCredentials()).called(1);
+      },
+    );
   });
 
   group('AuthService.requestEmailValidation', () {
     late MockDio mockDio;
+    late MockRawCredentialsManager mockCredentialsManager;
     late AuthService authService;
 
     setUp(() {
       mockDio = MockDio();
+      mockCredentialsManager = MockRawCredentialsManager();
+      when(
+        () => mockCredentialsManager.deleteCredentials(),
+      ).thenAnswer((_) async {});
+      when(
+        () => mockCredentialsManager.setCredentials(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+        ),
+      ).thenAnswer((_) async {});
+
       authService = AuthService(
         apiClient: mockDio,
+        credentialsManager: mockCredentialsManager,
         accessTokenWriter: (_) async {},
         refreshTokenWriter: (_) async {},
       );
@@ -346,12 +399,25 @@ void main() {
 
   group('AuthService.validateEmail', () {
     late MockDio mockDio;
+    late MockRawCredentialsManager mockCredentialsManager;
     late AuthService authService;
 
     setUp(() {
       mockDio = MockDio();
+      mockCredentialsManager = MockRawCredentialsManager();
+      when(
+        () => mockCredentialsManager.deleteCredentials(),
+      ).thenAnswer((_) async {});
+      when(
+        () => mockCredentialsManager.setCredentials(
+          email: any(named: 'email'),
+          password: any(named: 'password'),
+        ),
+      ).thenAnswer((_) async {});
+
       authService = AuthService(
         apiClient: mockDio,
+        credentialsManager: mockCredentialsManager,
         accessTokenWriter: (_) async {},
         refreshTokenWriter: (_) async {},
       );

@@ -3,18 +3,21 @@ import "package:dio/dio.dart";
 import 'package:cookie_jar/cookie_jar.dart';
 
 import "../api_client.dart" as api_client;
+import "../raw_credentials.dart";
 import "../errors.dart";
 
 class AuthService {
   late final Dio _apiClient;
   late final Future<void> Function(String) _writeAccessToken;
   late final Future<void> Function(String) _writeRefreshToken;
+  late final RawCredentialsManager _credentialsManager;
   late final CookieJar? _cookieJar;
 
   AuthService({
     Dio? apiClient,
     Future<void> Function(String)? accessTokenWriter,
     Future<void> Function(String)? refreshTokenWriter,
+    RawCredentialsManager? credentialsManager,
     CookieJar? cookieJar,
   }) {
     _apiClient =
@@ -22,10 +25,17 @@ class AuthService {
         api_client.ApiClient(headers: {"Content-Type": "application/json"});
     _writeAccessToken = accessTokenWriter ?? api_client.writeAccessToken;
     _writeRefreshToken = refreshTokenWriter ?? api_client.writeRefreshToken;
+    _credentialsManager = credentialsManager ?? RawCredentialsManager();
     _cookieJar = cookieJar ?? api_client.cookieJar;
   }
 
   Future<void> login({required String email, required String password}) async {
+    await _login(email: email, password: password);
+
+    _credentialsManager.setCredentials(email: email, password: password);
+  }
+
+  Future<void> _login({required String email, required String password}) async {
     const String path = '/users/auth/login';
     final response = await _apiClient.post(
       path,
@@ -105,6 +115,11 @@ class AuthService {
   }
 
   Future<void> logout() async {
+    await _logout();
+    await _credentialsManager.deleteCredentials();
+  }
+
+  Future<void> _logout() async {
     if (!kIsWeb && _cookieJar != null) {
       await _cookieJar.deleteAll();
     }
