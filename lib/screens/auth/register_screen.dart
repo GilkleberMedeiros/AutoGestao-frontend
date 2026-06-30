@@ -69,7 +69,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Conta criada com sucesso!')),
       );
-      Navigator.of(context).pop();
+      Navigator.of(context).pushNamed("/login");
     } on AppError catch (e) {
       if (!mounted) return;
       setState(() => _errorMessage = e.message);

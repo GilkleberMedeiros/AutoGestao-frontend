@@ -8,6 +8,7 @@ import '../../widgets/inputs.dart';
 import '../../widgets/buttons/app_button.dart';
 import "../../widgets/buttons/redirect_link_button.dart";
 import '../../services/auth.dart';
+import "../../services/user.dart";
 
 class LoginScreen extends StatefulWidget {
   final AuthService _authService;
@@ -54,6 +55,13 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Login realizado com sucesso!')),
       );
+      final userData = await UserService().me();
+
+      if (!userData.isEmailValid) {
+        //Navigator.of(context).pushNamed("/verify-email");
+        //return;
+      }
+
       Navigator.of(context).pushReplacementNamed('/');
     } on AppError catch (e) {
       if (!mounted) return;
