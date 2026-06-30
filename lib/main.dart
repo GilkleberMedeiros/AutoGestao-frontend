@@ -9,6 +9,7 @@ import "color_scheme.dart";
 import "screens/dashboard_screen.dart";
 import "screens/auth/register_screen.dart";
 import "screens/auth/login_screen.dart";
+import "screens/email_validation_block_screen.dart";
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,6 +63,7 @@ class MyApp extends StatelessWidget {
         "/": (context) => const DashboardScreen(),
         "/register": (context) => RegisterScreen(),
         "/login": (context) => LoginScreen(),
+        "/verify-email": (context) => EmailValidationBlockScreen(),
       },
     );
 

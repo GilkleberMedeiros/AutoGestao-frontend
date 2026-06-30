@@ -58,10 +58,12 @@ class _LoginScreenState extends State<LoginScreen> {
       final userData = await UserService().me();
 
       if (!userData.isEmailValid) {
-        //Navigator.of(context).pushNamed("/verify-email");
-        //return;
+        if (!mounted) return;
+        Navigator.of(context).pushReplacementNamed('/verify-email');
+        return;
       }
 
+      if (!mounted) return;
       Navigator.of(context).pushReplacementNamed('/');
     } on AppError catch (e) {
       if (!mounted) return;
