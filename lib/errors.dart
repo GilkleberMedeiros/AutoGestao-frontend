@@ -9,7 +9,25 @@ class AppError implements Exception {
   }
 }
 
-class UnauthenticatedError extends AppError {
+class AuthError extends AppError {
+  const AuthError(super.message);
+
+  @override
+  String toString() {
+    return "AuthError: $message";
+  }
+}
+
+class ServerError extends AppError {
+  const ServerError(super.message);
+
+  @override
+  String toString() {
+    return "ServerError: $message";
+  }
+}
+
+class UnauthenticatedError extends AuthError {
   const UnauthenticatedError(super.message);
 
   @override
@@ -18,7 +36,7 @@ class UnauthenticatedError extends AppError {
   }
 }
 
-class InvalidCredentialsError extends AppError {
+class InvalidCredentialsError extends AuthError {
   const InvalidCredentialsError(super.message);
 
   @override
@@ -36,7 +54,7 @@ class UserAlreadyCreatedError extends AppError {
   }
 }
 
-class AuthTokensNotFoundError extends AppError {
+class AuthTokensNotFoundError extends AuthError {
   const AuthTokensNotFoundError(super.message);
 
   @override

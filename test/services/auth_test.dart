@@ -266,4 +266,192 @@ void main() {
       expect(refreshCleared, isTrue);
     });
   });
+
+  group('AuthService.requestEmailValidation', () {
+    late MockDio mockDio;
+    late AuthService authService;
+
+    setUp(() {
+      mockDio = MockDio();
+      authService = AuthService(
+        apiClient: mockDio,
+        accessTokenWriter: (_) async {},
+        refreshTokenWriter: (_) async {},
+      );
+    });
+
+    test('successful request calls post and completes', () async {
+      const path = '/users/validate/request-validation/email';
+      final response = Response<dynamic>(
+        requestOptions: RequestOptions(path: path),
+        statusCode: 200,
+        data: {},
+      );
+
+      when(() => mockDio.post(path)).thenAnswer((_) async => response);
+
+      await authService.requestEmailValidation();
+
+      verify(() => mockDio.post(path)).called(1);
+    });
+
+    test('throws UnauthenticatedError when status is 401', () async {
+      const path = '/users/validate/request-validation/email';
+      final response = Response<dynamic>(
+        requestOptions: RequestOptions(path: path),
+        statusCode: 401,
+        data: {},
+      );
+
+      when(() => mockDio.post(path)).thenAnswer((_) async => response);
+
+      await expectLater(
+        () => authService.requestEmailValidation(),
+        throwsA(isA<UnauthenticatedError>()),
+      );
+    });
+
+    test('throws ServerError when status is 500', () async {
+      const path = '/users/validate/request-validation/email';
+      final response = Response<dynamic>(
+        requestOptions: RequestOptions(path: path),
+        statusCode: 500,
+        data: {},
+      );
+
+      when(() => mockDio.post(path)).thenAnswer((_) async => response);
+
+      await expectLater(
+        () => authService.requestEmailValidation(),
+        throwsA(isA<ServerError>()),
+      );
+    });
+
+    test('throws AppError when status is non-200 non-401 non-500', () async {
+      const path = '/users/validate/request-validation/email';
+      final response = Response<dynamic>(
+        requestOptions: RequestOptions(path: path),
+        statusCode: 403,
+        data: {},
+      );
+
+      when(() => mockDio.post(path)).thenAnswer((_) async => response);
+
+      await expectLater(
+        () => authService.requestEmailValidation(),
+        throwsA(isA<AppError>()),
+      );
+    });
+  });
+
+  group('AuthService.validateEmail', () {
+    late MockDio mockDio;
+    late AuthService authService;
+
+    setUp(() {
+      mockDio = MockDio();
+      authService = AuthService(
+        apiClient: mockDio,
+        accessTokenWriter: (_) async {},
+        refreshTokenWriter: (_) async {},
+      );
+    });
+
+    test('successful validation calls post with code', () async {
+      const code = '123456';
+      const path = '/users/validate/email/$code';
+      final response = Response<dynamic>(
+        requestOptions: RequestOptions(path: path),
+        statusCode: 200,
+        data: {},
+      );
+
+      when(
+        () => mockDio.post(path, data: {'code': code}),
+      ).thenAnswer((_) async => response);
+
+      await authService.validateEmail(code: code);
+
+      verify(() => mockDio.post(path, data: {'code': code})).called(1);
+    });
+
+    test('throws InvalidValidationCodeError when status is 400', () async {
+      const code = 'invalid';
+      const path = '/users/validate/email/$code';
+      final response = Response<dynamic>(
+        requestOptions: RequestOptions(path: path),
+        statusCode: 400,
+        data: {},
+      );
+
+      when(
+        () => mockDio.post(path, data: {'code': code}),
+      ).thenAnswer((_) async => response);
+
+      await expectLater(
+        () => authService.validateEmail(code: code),
+        throwsA(isA<InvalidValidationCodeError>()),
+      );
+    });
+
+    test('throws UnauthenticatedError when status is 401', () async {
+      const code = '123456';
+      const path = '/users/validate/email/$code';
+      final response = Response<dynamic>(
+        requestOptions: RequestOptions(path: path),
+        statusCode: 401,
+        data: {},
+      );
+
+      when(
+        () => mockDio.post(path, data: {'code': code}),
+      ).thenAnswer((_) async => response);
+
+      await expectLater(
+        () => authService.validateEmail(code: code),
+        throwsA(isA<UnauthenticatedError>()),
+      );
+    });
+
+    test('throws ServerError when status is 500', () async {
+      const code = '123456';
+      const path = '/users/validate/email/$code';
+      final response = Response<dynamic>(
+        requestOptions: RequestOptions(path: path),
+        statusCode: 500,
+        data: {},
+      );
+
+      when(
+        () => mockDio.post(path, data: {'code': code}),
+      ).thenAnswer((_) async => response);
+
+      await expectLater(
+        () => authService.validateEmail(code: code),
+        throwsA(isA<ServerError>()),
+      );
+    });
+
+    test(
+      'throws AppError when status is non-200 non-error-specific code',
+      () async {
+        const code = '123456';
+        const path = '/users/validate/email/$code';
+        final response = Response<dynamic>(
+          requestOptions: RequestOptions(path: path),
+          statusCode: 422,
+          data: {},
+        );
+
+        when(
+          () => mockDio.post(path, data: {'code': code}),
+        ).thenAnswer((_) async => response);
+
+        await expectLater(
+          () => authService.validateEmail(code: code),
+          throwsA(isA<AppError>()),
+        );
+      },
+    );
+  });
 }

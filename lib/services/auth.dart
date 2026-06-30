@@ -111,4 +111,66 @@ class AuthService {
     await _writeAccessToken("");
     await _writeRefreshToken("");
   }
+
+  Future<void> requestEmailValidation() async {
+    const String path = "/users/validate/request-validation/email";
+
+    final response = await _apiClient.post(path);
+
+    if (response.statusCode == 401) {
+      throw UnauthenticatedError("Usuário não autenticado, tente fazer login.");
+    }
+
+    if (response.statusCode == 500) {
+      throw ServerError(
+        "Ocorreu um erro no servidor ao solicitar a validação do email, tente novamente.",
+      );
+    }
+
+    if (response.statusCode != 200) {
+      throw AppError(
+        "Ocorreu um erro inesperado ao solicitar a validação do email, tente novamente.",
+      );
+    }
+  }
+
+  Future<void> validateEmail({required String code}) async {
+    const String path = "/users/validate/email";
+
+    final response = await _apiClient.post(
+      path + "/$code",
+      data: {"code": code},
+    );
+
+    if (response.statusCode == 400) {
+      throw InvalidValidationCodeError(
+        "O código de validação informado é inválido.",
+      );
+    }
+
+    if (response.statusCode == 401) {
+      throw UnauthenticatedError("Usuário não autenticado, tente fazer login.");
+    }
+
+    if (response.statusCode == 500) {
+      throw ServerError(
+        "Ocorreu um erro no servidor ao validar o email, tente novamente.",
+      );
+    }
+
+    if (response.statusCode != 200) {
+      throw AppError(
+        "Ocorreu um erro inesperado ao validar o email, tente novamente.",
+      );
+    }
+  }
+}
+
+class InvalidValidationCodeError extends AppError {
+  InvalidValidationCodeError(super.message);
+
+  @override
+  String toString() {
+    return "InvalidValidationCodeError: $message";
+  }
 }
