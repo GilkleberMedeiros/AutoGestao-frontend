@@ -4,6 +4,7 @@ import 'package:form_validator/form_validator.dart';
 
 import '../../color_scheme.dart';
 import "../../errors.dart";
+import "../../notifiers/user_notifier.dart";
 import '../../widgets/inputs.dart';
 import '../../widgets/buttons/app_button.dart';
 import "../../widgets/buttons/redirect_link_button.dart";
@@ -56,6 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
         const SnackBar(content: Text('Login realizado com sucesso!')),
       );
       final userData = await UserService().me();
+      UserNotifier().value = userData;
 
       if (!userData.isEmailValid) {
         if (!mounted) return;

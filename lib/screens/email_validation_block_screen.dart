@@ -6,6 +6,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../errors.dart';
+import "../dtos/user_dto.dart";
+import "../notifiers/user_notifier.dart";
 import '../services/auth.dart';
 import '../services/user.dart';
 import '../widgets/buttons/app_button.dart';
@@ -58,15 +60,21 @@ class _EmailValidationBlockScreenState
     });
 
     try {
-      final user = await widget.userService.me();
-      if (user.isEmailValid) {
+      UserDto? user = UserNotifier().value;
+      if (user == null) {
+        Navigator.of(context).pushReplacementNamed('/login');
+        //user = await widget.userService.me();
+        //UserNotifier().value = user;
+      }
+
+      if (user!.isEmailValid) {
         if (!mounted) return;
         Navigator.of(context).pushReplacementNamed('/');
         return;
       }
 
       setState(() {
-        _email = user.email;
+        _email = user!.email;
         _errorMessage = null;
       });
     } on UnauthenticatedError {

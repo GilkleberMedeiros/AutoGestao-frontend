@@ -6,6 +6,7 @@ import "package:google_fonts/google_fonts.dart";
 import "package:flutter_dotenv/flutter_dotenv.dart";
 
 import "color_scheme.dart";
+import "notifiers/user_notifier.dart";
 import "screens/dashboard_screen.dart";
 import "screens/auth/register_screen.dart";
 import "screens/auth/login_screen.dart";
@@ -71,9 +72,12 @@ class MyApp extends StatelessWidget {
       designSize: Size(402, 874),
       minTextAdapt: true,
       splitScreenMode: true,
-      builder: (context, child) {
-        return app;
-      },
+      builder: (_, __) => ValueListenableBuilder(
+        valueListenable: UserNotifier(),
+        builder: (context, _, __) {
+          return app;
+        },
+      ),
     );
   }
 }
