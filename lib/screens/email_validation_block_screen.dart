@@ -63,8 +63,6 @@ class _EmailValidationBlockScreenState
       UserDto? user = UserNotifier().value;
       if (user == null) {
         Navigator.of(context).pushReplacementNamed('/login');
-        //user = await widget.userService.me();
-        //UserNotifier().value = user;
       }
 
       if (user!.isEmailValid) {
