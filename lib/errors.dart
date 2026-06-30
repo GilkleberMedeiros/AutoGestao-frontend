@@ -9,6 +9,15 @@ class AppError implements Exception {
   }
 }
 
+class UnauthenticatedError extends AppError {
+  const UnauthenticatedError(super.message);
+
+  @override
+  String toString() {
+    return "UnauthenticatedError: $message";
+  }
+}
+
 class InvalidCredentialsError extends AppError {
   const InvalidCredentialsError(super.message);
 
