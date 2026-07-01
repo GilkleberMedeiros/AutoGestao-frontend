@@ -152,10 +152,7 @@ class AuthService {
   Future<void> validateEmail({required String code}) async {
     const String path = "/users/validate/email";
 
-    final response = await _apiClient.post(
-      path + "/$code",
-      data: {"code": code},
-    );
+    final response = await _apiClient.post("$path/$code");
 
     if (response.statusCode == 400) {
       throw InvalidValidationCodeError(

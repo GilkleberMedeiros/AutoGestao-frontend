@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 
 import '../errors.dart';
 import "../dtos/user_dto.dart";
@@ -62,12 +63,14 @@ class _EmailValidationBlockScreenState
     try {
       UserDto? user = UserNotifier().value;
       if (user == null) {
-        Navigator.of(context).pushReplacementNamed('/login');
+        if (!mounted) return;
+        context.go('/login');
+        return;
       }
 
       if (user!.isEmailValid) {
         if (!mounted) return;
-        Navigator.of(context).pushReplacementNamed('/');
+        context.go('/');
         return;
       }
 
@@ -77,7 +80,7 @@ class _EmailValidationBlockScreenState
       });
     } on UnauthenticatedError {
       if (!mounted) return;
-      Navigator.of(context).pushReplacementNamed('/login');
+      context.go('/login');
     } on AppError catch (error) {
       setState(() {
         _errorMessage = error.message;
@@ -112,7 +115,7 @@ class _EmailValidationBlockScreenState
       );
     } on UnauthenticatedError {
       if (!mounted) return;
-      Navigator.of(context).pushReplacementNamed('/login');
+      context.go('/login');
     } on ServerError catch (error) {
       setState(() {
         _errorMessage = error.message;
@@ -143,7 +146,7 @@ class _EmailValidationBlockScreenState
     }
 
     if (!mounted) return;
-    Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
+    context.go('/login');
   }
 
   Future<void> _changeEmail() async {
@@ -170,10 +173,15 @@ class _EmailValidationBlockScreenState
     try {
       await widget.authService.validateEmail(code: code);
       if (!mounted) return;
-      Navigator.of(context).pushReplacementNamed('/');
+      final user = UserDto.from(UserNotifier().value!, {
+        "is_email_valid": true,
+      });
+
+      UserNotifier().value = user;
+      context.go('/');
     } on UnauthenticatedError {
       if (!mounted) return;
-      Navigator.of(context).pushReplacementNamed('/login');
+      context.go('/login');
     } on InvalidValidationCodeError catch (error) {
       if (!mounted) return;
       setState(() {

@@ -4,6 +4,7 @@ import "package:flutter/services.dart";
 import "package:flutter_screenutil/flutter_screenutil.dart";
 import "package:google_fonts/google_fonts.dart";
 import "package:flutter_dotenv/flutter_dotenv.dart";
+import 'package:go_router/go_router.dart';
 
 import "color_scheme.dart";
 import "notifiers/user_notifier.dart";
@@ -38,7 +39,48 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    final app = MaterialApp(
+    final GoRouter _router = GoRouter(
+      refreshListenable: UserNotifier(),
+      initialLocation: '/',
+      redirect: (BuildContext context, GoRouterState state) {
+        final user = UserNotifier().value;
+        final loc = state.fullPath;
+
+        // If no user, redirect to login unless already going to login or register
+        if (user == null) {
+          if (loc == '/login' || loc == '/register') return null;
+          return '/login';
+        }
+
+        // If user exists but email not validated, force /verify-email
+        if (!user.isEmailValid) {
+          if (loc == '/verify-email') return null;
+          return '/verify-email';
+        }
+
+        // User exists and email validated: prevent access to verify screen
+        if (loc == '/verify-email') return '/';
+
+        return null;
+      },
+      routes: <GoRoute>[
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const DashboardScreen(),
+        ),
+        GoRoute(
+          path: '/register',
+          builder: (context, state) => RegisterScreen(),
+        ),
+        GoRoute(path: '/login', builder: (context, state) => LoginScreen()),
+        GoRoute(
+          path: '/verify-email',
+          builder: (context, state) => EmailValidationBlockScreen(),
+        ),
+      ],
+    );
+
+    final app = MaterialApp.router(
       title: 'AutoGestão',
       theme: ThemeData(
         // This is the theme of your application.
@@ -59,13 +101,7 @@ class MyApp extends StatelessWidget {
         colorScheme: colorScheme,
         textTheme: GoogleFonts.interTextTheme(),
       ),
-      initialRoute: "/",
-      routes: {
-        "/": (context) => const DashboardScreen(),
-        "/register": (context) => RegisterScreen(),
-        "/login": (context) => LoginScreen(),
-        "/verify-email": (context) => EmailValidationBlockScreen(),
-      },
+      routerConfig: _router,
     );
 
     return ScreenUtilInit(

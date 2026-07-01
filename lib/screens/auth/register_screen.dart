@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:form_validator/form_validator.dart';
+import 'package:go_router/go_router.dart';
 import "package:all_validations_br/all_validations_br.dart";
 
 import '../../color_scheme.dart';
@@ -69,7 +70,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Conta criada com sucesso!')),
       );
-      Navigator.of(context).pushNamed("/login");
+      if (!mounted) return;
+      context.go('/login');
     } on AppError catch (e) {
       if (!mounted) return;
       setState(() => _errorMessage = e.message);
@@ -214,7 +216,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     RedirectLinkButton(
                       text: "Entre",
                       onPressed: () {
-                        Navigator.of(context).pushNamed("/login");
+                        context.go('/login');
                       },
                     ),
                   ],

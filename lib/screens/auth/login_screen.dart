@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:form_validator/form_validator.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../color_scheme.dart';
 import "../../errors.dart";
@@ -61,12 +62,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!userData.isEmailValid) {
         if (!mounted) return;
-        Navigator.of(context).pushReplacementNamed('/verify-email');
+        context.go('/verify-email');
         return;
       }
 
       if (!mounted) return;
-      Navigator.of(context).pushReplacementNamed('/');
+      context.go('/');
     } on AppError catch (e) {
       if (!mounted) return;
       setState(() => _errorMessage = e.message);
@@ -168,7 +169,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     RedirectLinkButton(
                       text: "Cadastre-se",
                       onPressed: () {
-                        Navigator.of(context).pushNamed("/register");
+                        context.go('/register');
                       },
                     ),
                   ],
