@@ -2,29 +2,27 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import "package:dio/dio.dart";
 import 'package:cookie_jar/cookie_jar.dart';
 
-import "../api_client.dart" as api_client;
-import "../raw_credentials.dart";
+import "../api_client/api_client.dart" as api_client;
+import "../api_client/managers/raw_credentials.dart";
+import "../api_client/managers/auth_tokens.dart";
 import "../errors.dart";
 
 class AuthService {
   late final Dio _apiClient;
-  late final Future<void> Function(String) _writeAccessToken;
-  late final Future<void> Function(String) _writeRefreshToken;
+  late final AuthTokensManager _tokensManager;
   late final RawCredentialsManager _credentialsManager;
   late final CookieJar? _cookieJar;
 
   AuthService({
     Dio? apiClient,
-    Future<void> Function(String)? accessTokenWriter,
-    Future<void> Function(String)? refreshTokenWriter,
+    AuthTokensManager? tokensManager,
     RawCredentialsManager? credentialsManager,
     CookieJar? cookieJar,
   }) {
     _apiClient =
         apiClient ??
         api_client.ApiClient(headers: {"Content-Type": "application/json"});
-    _writeAccessToken = accessTokenWriter ?? api_client.writeAccessToken;
-    _writeRefreshToken = refreshTokenWriter ?? api_client.writeRefreshToken;
+    _tokensManager = tokensManager ?? AuthTokensManager();
     _credentialsManager = credentialsManager ?? RawCredentialsManager();
     _cookieJar = cookieJar ?? api_client.cookieJar;
   }
@@ -68,7 +66,7 @@ class AuthService {
         'Login falhou: O servidor não retornou as credenciais de acesso.',
       );
     }
-    await _writeAccessToken(accessToken);
+    await _tokensManager.setAccessToken(accessToken);
 
     if (!kIsWeb && _cookieJar != null) {
       final List<Cookie> cookies = await _cookieJar.loadForRequest(fullUri);
@@ -80,7 +78,7 @@ class AuthService {
           .value;
 
       if (refreshToken.isNotEmpty) {
-        await _writeRefreshToken(refreshToken);
+        await _tokensManager.setRefreshToken(refreshToken);
       }
     }
   }
@@ -123,8 +121,8 @@ class AuthService {
     if (!kIsWeb && _cookieJar != null) {
       await _cookieJar.deleteAll();
     }
-    await _writeAccessToken("");
-    await _writeRefreshToken("");
+    await _tokensManager.deleteAccessToken();
+    await _tokensManager.deleteRefreshToken();
   }
 
   Future<void> requestEmailValidation() async {

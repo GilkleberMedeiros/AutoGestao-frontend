@@ -2,9 +2,9 @@ import "package:flutter/material.dart";
 
 import "../dtos/user_dto.dart";
 import "../errors.dart";
-import "../services/auth.dart";
 import "../services/user.dart";
-import "../raw_credentials.dart";
+import "../api_client/managers/auth_tokens.dart";
+import "../api_client/managers/raw_credentials.dart";
 
 // Singleton class that store logged user data across app
 // and notify listeners when the user data changes.
@@ -29,32 +29,35 @@ class BaseUserNotifier extends ValueNotifier<UserDto?> {
 class UserNotifier extends BaseUserNotifier {
   static UserNotifier? _instance;
 
-  final AuthService _authService;
   final UserService _userService;
+  final AuthTokensManager _tokensStorage;
   final RawCredentialsManager _credentialsStorage;
 
   UserNotifier._internal({
-    AuthService? authService,
     UserService? userService,
+    AuthTokensManager? tokensStorage,
     RawCredentialsManager? credentialsStorage,
-  }) : _authService = authService ?? AuthService(),
-       _userService = userService ?? UserService(),
+  }) : _userService = userService ?? UserService(),
+       _tokensStorage = tokensStorage ?? AuthTokensManager(),
        _credentialsStorage = credentialsStorage ?? RawCredentialsManager(),
        super._internal();
 
   factory UserNotifier({
-    AuthService? authService,
     UserService? userService,
+    AuthTokensManager? tokensStorage,
     RawCredentialsManager? credentialsStorage,
   }) {
     return _instance ??= UserNotifier._internal(
-      authService: authService,
       userService: userService,
+      tokensStorage: tokensStorage,
       credentialsStorage: credentialsStorage,
     );
   }
 
-  Future<UserDto?>? _loadingUser;
+  Future<UserDto?>? _loadingUserFuture;
+  bool _hasInitialized = false;
+
+  bool get isLoading => _loadingUserFuture != null;
 
   @override
   UserDto? get value {
@@ -63,38 +66,28 @@ class UserNotifier extends BaseUserNotifier {
       return current;
     }
 
-    _loadAndCacheUser();
-    return null;
-  }
+    if (!isLoading && !_hasInitialized) {
+      _loadingUserFuture = _loadUserData();
 
-  Future<void> _loadAndCacheUser() async {
-    if (_loadingUser != null) {
-      await _loadingUser;
-      return;
+      _loadingUserFuture!.then((user) {
+        _loadingUserFuture = null;
+        _hasInitialized = true;
+
+        super.value = user;
+        notifyListeners();
+      });
     }
 
-    _loadingUser = _loadUserData().whenComplete(() {
-      _loadingUser = null;
-    });
-
-    final UserDto? user = await _loadingUser;
-    if (user != null) {
-      super.value = user;
-      notifyListeners();
-    }
+    return super.value;
   }
 
   Future<UserDto?> _loadUserData() async {
-    final UserDto? userFromMe = await _getUserData();
-    if (userFromMe != null) {
-      return userFromMe;
-    }
-
-    return await _loginUserWithRawCredentials();
-  }
-
-  Future<UserDto?> _getUserData() async {
     try {
+      final bool hasCredentials = await hasAuthCredentials();
+      if (!hasCredentials) {
+        return null;
+      }
+
       return await _userService.me();
     } on AppError {
       return null;
@@ -103,25 +96,11 @@ class UserNotifier extends BaseUserNotifier {
     }
   }
 
-  Future<UserDto?> _loginUserWithRawCredentials() async {
-    try {
-      final credentials = await _credentialsStorage.getCredentials();
-      final String? email = credentials['email']?.trim();
-      final String? password = credentials['password'];
+  Future<bool> hasAuthCredentials() async {
+    final bool hasAccessToken = await _tokensStorage.hasAccessToken();
+    final bool hasRefreshToken = await _tokensStorage.hasRefreshToken();
+    final bool hasCredentials = await _credentialsStorage.hasCredentials();
 
-      if (email == null ||
-          email.isEmpty ||
-          password == null ||
-          password.isEmpty) {
-        return null;
-      }
-
-      await _authService.login(email: email, password: password);
-      return await _getUserData();
-    } on AppError {
-      return null;
-    } catch (_) {
-      return null;
-    }
+    return hasAccessToken || hasRefreshToken || hasCredentials;
   }
 }

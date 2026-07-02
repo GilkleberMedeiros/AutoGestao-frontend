@@ -1,6 +1,6 @@
 import "package:dio/dio.dart" show Dio;
 
-import "../api_client.dart" show ApiClient;
+import "../api_client/api_client.dart" show ApiClient;
 import "../errors.dart";
 import "../dtos/user_dto.dart";
 

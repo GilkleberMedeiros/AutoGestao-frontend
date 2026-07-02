@@ -1,10 +1,9 @@
 import "dart:convert";
 import "package:flutter_secure_storage/flutter_secure_storage.dart";
 
-
-// Manages and store raw user credentials (email, password). 
-// Uses flutter_secure_storage for safe, hardware level 
-//protection storage on mobile. 
+// Manages and store raw user credentials (email, password).
+// Uses flutter_secure_storage for safe, hardware level
+// protection storage on mobile.
 class RawCredentialsManager {
   static const _credentialsKey = "user_credentials";
 
@@ -44,5 +43,12 @@ class RawCredentialsManager {
 
   Future<void> deleteCredentials() async {
     await _secureStorage.delete(key: _credentialsKey);
+  }
+
+  Future<bool> hasCredentials() async {
+    final String? credentialsString = await _secureStorage.read(
+      key: _credentialsKey,
+    );
+    return credentialsString != null && credentialsString.isNotEmpty;
   }
 }

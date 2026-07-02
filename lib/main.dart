@@ -46,6 +46,10 @@ class MyApp extends StatelessWidget {
         final user = UserNotifier().value;
         final loc = state.fullPath;
 
+        if (user == null && UserNotifier().isLoading) {
+          return '/loading-user';
+        }
+
         // If no user, redirect to login unless already going to login or register
         if (user == null) {
           if (loc == '/login' || loc == '/register') return null;
@@ -67,6 +71,12 @@ class MyApp extends StatelessWidget {
         GoRoute(
           path: '/',
           builder: (context, state) => const DashboardScreen(),
+        ),
+        GoRoute(
+          // TODO: Add properly loading screen.
+          path: "/loading-user",
+          builder: (context, state) =>
+              Center(child: CircularProgressIndicator()),
         ),
         GoRoute(
           path: '/register',
